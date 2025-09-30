@@ -48,17 +48,23 @@ export default function RatesListContent() {
 
     useEffect(() => {
         async function getRates() {
-
+            //Fetch the full list of available currencies and their names
+            // Example: { "USD": "US Dollar", "INR": "Indian Rupee", ... }
             const namesRes = await fetch(
                 "https://api.frankfurter.dev/v1/currencies",
             );
             const names: CurrenciesResponse = await namesRes.json();
 
+            //Fetch the latest exchange rates based on the currently selected base currency
+            //// Example: if base = "USD", returns conversion rates from USD → other currencies
             const latestRes = await fetch(
                 `https://api.frankfurter.dev/v1/latest?base=${base}`
             );
             const latest: LatestResponse = await latestRes.json();
 
+            // Convert the API's rates object into an array of objects that match our RateRow type
+            // Each RateRow will contain: code, name, rate, base
+            // This format makes it easy to render the data using .map()
             const data: RateRow[] = Object.entries(latest.rates).map(([code, rate]) => {
                 return {
                     code: code,
@@ -67,6 +73,7 @@ export default function RatesListContent() {
                     base: latest.base,
                 };
             });
+            //Limit the number of displayed currencies based on user input
             setRows(data.slice(0, numCurrencies));
         }
 
